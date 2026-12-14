@@ -2,19 +2,20 @@ package org.ejavdge.web.driver.jdk.socket;
 
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.web.context.Location;
+import org.ejavdge.web.driver.jdk.socket.connection.Inet;
 import org.ejavdge.web.spec.Request;
 
 import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * A single request-reply cycle performed over a TCP socket.
+ * A single HTTP request-reply cycle over a connected socket.
  * <p>
- * This class encapsulates the low-level interaction with a remote HTTP server
- * using a plain {@link java.net.Socket}. It is responsible for:
+ * This class exchanges raw HTTP bytes with a remote server. It is responsible
+ * for the following operations.
  * <ul>
- *   <li>opening a socket connection to the target host and port, as determined
- *       by the given {@link Location};</li>
+ *   <li>obtaining a connected socket from {@link Inet} for the given
+ *       {@link Location};</li>
  *   <li>writing the raw bytes of the given {@link Request} to the socket's
  *       output stream;</li>
  *   <li>returning the socket's input stream so that the response can be read

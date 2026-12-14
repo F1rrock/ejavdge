@@ -1,14 +1,11 @@
 /**
  * JDK socket implementation of the web driver.
  * <p>
- * This package provides the lowest-level HTTP client in the application: a
- * {@link org.ejavdge.web.driver.WebDriver} implementation that communicates
- * with remote servers using plain JDK sockets. It is responsible for opening
- * TCP connections, sending raw HTTP requests, and reading and parsing the
- * responses. Because it operates directly on the wire format, it offers full
- * control over the request and response bytes, which is useful for interacting
- * with contest systems that may not fully conform to higher-level HTTP
- * abstractions.
+ * This package provides a {@link org.ejavdge.web.driver.WebDriver}
+ * implementation that exchanges raw HTTP messages over JDK sockets.
+ * Socket creation is handled by the
+ * {@link org.ejavdge.web.driver.jdk.socket.connection} subpackage. The classes
+ * in this package send request bytes and expose the response headers and body.
  * </p>
  * <p>
  * The entry point of the package is
@@ -26,12 +23,9 @@
  *   <li>{@link org.ejavdge.web.driver.jdk.socket.JdkSocket} – the web driver
  *       implementation itself, orchestrating the request, response parsing,
  *       and body decoding;</li>
- *   <li>{@link org.ejavdge.web.driver.jdk.socket.Reply} – a single
- *       request-reply cycle over a socket, responsible for opening the
- *       connection, sending the request bytes, and returning the response
- *       input stream;</li>
- *   <li>{@link org.ejavdge.web.driver.jdk.socket.Inet} – a network endpoint
- *       (host and port) that knows how to open a socket connection to it;</li>
+ *   <li>{@link org.ejavdge.web.driver.jdk.socket.Reply} – obtains a connected
+ *       socket, sends the request bytes, and returns the response input
+ *       stream;</li>
  *   <li>{@link org.ejavdge.web.driver.jdk.socket.HttpResponse} – a parsed HTTP
  *       response that separates the header block from the body and exposes
  *       them as separate streams;</li>

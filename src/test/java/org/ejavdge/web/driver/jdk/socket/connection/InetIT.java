@@ -1,4 +1,4 @@
-package org.ejavdge.web.driver.jdk.socket;
+package org.ejavdge.web.driver.jdk.socket.connection;
 
 import junit.framework.TestCase;
 import org.ejavdge.error.InvariantViolation;

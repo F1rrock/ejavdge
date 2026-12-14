@@ -10,6 +10,7 @@ import java.net.Socket;
  * An implementation can open a socket directly or wrap another
  * {@code Connection} to add a transport layer such as TLS.
  */
+@FunctionalInterface
 public interface Connection {
 
     /**

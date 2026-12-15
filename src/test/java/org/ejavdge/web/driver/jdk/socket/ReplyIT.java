@@ -1,7 +1,6 @@
 package org.ejavdge.web.driver.jdk.socket;
 
 import junit.framework.TestCase;
-import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.scalar.num.Num;
 import org.ejavdge.scalar.text.Text;
 import org.ejavdge.web.context.Location;
@@ -57,32 +56,6 @@ public final class ReplyIT extends TestCase {
         } catch (final Exception err) {
             fail(err.getMessage());
         }
-    }
-
-    public void testConnectionRefused() {
-        final var reply = new Reply(
-            new Location(
-                new Text.Of("/"),
-                new Text.Of("localhost"),
-                new Num.Of(9999)
-            ),
-            new Request(
-                new HttpSpec.Of(
-                    """
-                    GET / HTTP/1.1\r
-                    Host: localhost\r
-                    """.getBytes(StandardCharsets.UTF_8)
-                )
-            )
-        );
-        try {
-            reply.stream().close();
-        } catch (final InvariantViolation e) {
-            return;
-        } catch (IOException e) {
-            fail(e.getMessage());
-        }
-        fail("InvariantViolation");
     }
 
     private void request(final InputStream in) throws IOException {

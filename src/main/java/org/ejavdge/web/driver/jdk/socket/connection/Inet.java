@@ -1,4 +1,4 @@
-package org.ejavdge.web.driver.jdk.socket;
+package org.ejavdge.web.driver.jdk.socket.connection;
 
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.scalar.num.Num;
@@ -14,25 +14,13 @@ import java.io.IOException;
 import java.net.Socket;
 
 /**
- * A network endpoint consisting of a host and a port, with the ability to open
- * a socket connection to it.
+ * The base {@link Connection} that opens plain TCP sockets to a host and port.
  * <p>
- * This class represents the destination of a TCP connection used by the
- * socket-based web driver. It stores the host name and port as lazily
- * materialized values ({@link Text} and {@link Num} respectively), and provides
- * a {@link #socket()} method that opens a new {@link Socket} to that endpoint.
- * <p>
- * An endpoint can be created directly from a host text and a port number, or
- * derived from a {@link Location} context. In the latter case, the host and
- * port are extracted from the location using a {@link Gist.ImprintOf} with the
- * {@link Location.Host} and {@link Location.Port} contexts respectively. The
- * extracted host is wrapped in {@link TextAbout} with the subject
- * {@code "host"}, and the extracted port text is parsed into a number via
- * {@link NumOfText} and wrapped in {@link NumAbout} with the subject
- * {@code "port"}, so that any failure while materializing these values is
- * reported with a meaningful message.
+ * It can be used directly for HTTP or composed with a connection decorator
+ * that adds TLS. The host and port can be supplied directly or derived from a
+ * {@link Location}. Both values are evaluated when {@link #socket()} is called.
  */
-public final class Inet {
+public final class Inet implements Connection {
 
     /**
      * The host name of the endpoint, wrapped for diagnostics.
@@ -45,7 +33,7 @@ public final class Inet {
     private final Num port;
 
     /**
-     * Creates an endpoint from the given {@link Location} context.
+     * Creates a TCP socket source for the endpoint given by the {@link Location}.
      * <p>
      * The host and port are extracted from the location using the
      * {@link Location.Host} and {@link Location.Port} contexts, imprinted via
@@ -80,7 +68,7 @@ public final class Inet {
     }
 
     /**
-     * Creates an endpoint from the given host and port.
+     * Creates a TCP socket source for the given host and port.
      *
      * @param h the host name of the endpoint
      * @param p the port number of the endpoint
@@ -91,19 +79,18 @@ public final class Inet {
     }
 
     /**
-     * Opens a new socket connection to this endpoint.
+     * Opens a new plain TCP socket to this endpoint.
      * <p>
      * The host and port values are materialized via {@link Text#content()} and
      * {@link Num#value()} respectively, and a new {@link Socket} is created to
-     * that address. If the connection cannot be established due to an I/O
-     * error, an {@link InvariantViolation} is thrown with the message
-     * {@code "There is no socket.\n"} and the underlying {@link IOException} as
-     * the cause.
+     * that address. An I/O error is wrapped in an {@link InvariantViolation}
+     * with the underlying {@link IOException} as its cause.
      *
      * @return a newly opened socket connected to the endpoint
      * @throws InvariantViolation if the host or port cannot be materialized, or
      *         if the socket cannot be created due to an I/O error
      */
+    @Override
     public Socket socket() throws InvariantViolation {
         try {
             return new Socket(

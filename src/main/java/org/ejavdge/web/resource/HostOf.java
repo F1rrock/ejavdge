@@ -26,9 +26,8 @@ import java.net.URI;
  *       {@code "There is no host in url"} is thrown.</li>
  * </ul>
  * <p>
- * This class is used, among other places, by
- * {@link org.ejavdge.web.driver.jdk.socket.Inet} to determine the target host
- * when opening a socket connection.
+ * {@link org.ejavdge.file.DownloadingOf} uses this extractor to build a
+ * {@link org.ejavdge.web.context.Location} from a file URL.
  */
 public final class HostOf implements Text {
 

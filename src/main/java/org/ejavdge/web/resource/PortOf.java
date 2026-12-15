@@ -28,9 +28,8 @@ import java.net.URI;
  * {@code "There is no legal url"} thrown, wrapping the underlying
  * {@link IllegalArgumentException}.
  * <p>
- * This class used, among other places, by
- * {@link org.ejavdge.web.driver.jdk.socket.Inet} to determine the target port
- * when opening a socket connection.
+ * {@link org.ejavdge.file.DownloadingOf} uses this extractor to build a
+ * {@link org.ejavdge.web.context.Location} from a file URL.
  */
 public final class PortOf implements Num {
 

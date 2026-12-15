@@ -2,7 +2,8 @@ package org.ejavdge.web.driver.jdk.socket;
 
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.web.context.Location;
-import org.ejavdge.web.driver.jdk.socket.connection.Inet;
+import org.ejavdge.web.driver.jdk.socket.connection.Connection;
+import org.ejavdge.web.driver.jdk.socket.connection.ConnectionOf;
 import org.ejavdge.web.spec.Request;
 
 import java.io.IOException;
@@ -11,21 +12,10 @@ import java.io.InputStream;
 /**
  * A single HTTP request-reply cycle over a connected socket.
  * <p>
- * This class exchanges raw HTTP bytes with a remote server. It is responsible
- * for the following operations.
- * <ul>
- *   <li>obtaining a connected socket from {@link Inet} for the given
- *       {@link Location};</li>
- *   <li>writing the raw bytes of the given {@link Request} to the socket's
- *       output stream;</li>
- *   <li>returning the socket's input stream so that the response can be read
- *       by the caller.</li>
- * </ul>
- * <p>
- * The socket is opened via {@link Inet#socket()}, which resolves the host and
- * port from the location. If any I/O error occurs while writing the request or
- * obtaining the input stream, the socket is closed and an
- * {@link InvariantViolation} is thrown with an appropriate message.
+ * This class obtains a connected socket from a {@link Connection}, writes
+ * the raw {@link Request} bytes, and returns the response input stream.
+ * A reply constructed from a {@link Location} uses {@link ConnectionOf} to
+ * select the transport.
  * <p>
  * Note that the returned {@link InputStream} is backed by the socket. The
  * caller is responsible for consuming it and, eventually, closing it, which
@@ -36,10 +26,9 @@ import java.io.InputStream;
 public final class Reply {
 
     /**
-     * The location of the target resource, used to determine the host and port
-     * for the socket connection.
+     * The connection that supplies the socket for the request.
      */
-    private final Location loc;
+    private final Connection connection;
 
     /**
      * The request to be sent over the socket.
@@ -47,13 +36,24 @@ public final class Reply {
     private final Request req;
 
     /**
-     * Creates a new request-reply cycle for the given location and request.
+     * Creates a request-reply cycle using a {@link ConnectionOf} for the
+     * given location.
      *
      * @param l the location of the target resource
      * @param r the request to send
      */
     public Reply(final Location l, final Request r) {
-        this.loc = l;
+        this(new ConnectionOf(l), r);
+    }
+
+    /**
+     * Creates a request-reply cycle using the given connection.
+     *
+     * @param c the connection that supplies the socket
+     * @param r the request to send
+     */
+    public Reply(final Connection c, final Request r) {
+        this.connection = c;
         this.req = r;
     }
 
@@ -61,16 +61,14 @@ public final class Reply {
      * Opens a socket connection, sends the request, and returns the input
      * stream for reading the response.
      * <p>
-     * The method first obtains a new socket via {@link Inet#socket()}, using
-     * the location's host and port. It then writes the raw bytes of the request
-     * to the socket's output stream and flushes it, ensuring that the request
-     * is fully sent. Finally, it returns the socket's input stream, which the
-     * caller can use to read the response.
+     * The method obtains a socket via {@link Connection#socket()}, writes and
+     * flushes the request bytes, and returns the socket's input stream. Closing
+     * the input stream closes the socket.
      * <p>
-     * If an {@link IOException} occurs at any point, the method attempts to
-     * close the socket. If closing also fails, the original exception is
-     * augmented with the closing exception as a suppressed exception, and an
-     * {@link InvariantViolation} with the message
+     * If an {@link IOException} occurs while writing the request or obtaining
+     * the input stream, the method attempts to close the socket. If closing
+     * also fails, the closing exception is suppressed on the original error,
+     * and an {@link InvariantViolation} with the message
      * {@code "There is no socket to close.\n"} is thrown. Otherwise, an
      * {@link InvariantViolation} with the message
      * {@code "There is no valid resource.\n"} is thrown, wrapping the original
@@ -81,7 +79,7 @@ public final class Reply {
      *         cannot be sent, or the input stream cannot be obtained
      */
     public InputStream stream() throws InvariantViolation {
-        var socket = new Inet(this.loc).socket();
+        var socket = this.connection.socket();
         try {
             var out = socket.getOutputStream();
             out.write(this.req.bytes());

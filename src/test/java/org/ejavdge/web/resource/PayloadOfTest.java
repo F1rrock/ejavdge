@@ -3,7 +3,6 @@ package org.ejavdge.web.resource;
 import junit.framework.TestCase;
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.scalar.bytes.Bytes;
-import org.ejavdge.scalar.text.Text;
 
 import java.nio.charset.StandardCharsets;
 

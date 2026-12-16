@@ -2,7 +2,6 @@ package org.ejavdge.app.scenario;
 
 import org.ejavdge.app.setup.PresetDriver;
 import org.ejavdge.auth.Session;
-import org.ejavdge.contest.ContestForm;
 import org.ejavdge.contest.ContestResource;
 import org.ejavdge.contest.StatusInJson;
 import org.ejavdge.domain.report.ReportReadiness;

@@ -11,7 +11,6 @@ import org.ejavdge.web.context.ProbId;
 
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class ProblemPageTest extends TestCase {
     public void testValidResource() {

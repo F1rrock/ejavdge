@@ -6,17 +6,8 @@ import org.ejavdge.error.InvariantViolation;
  * A contract for a verdict, representing the outcome of an operation that can
  * either succeed or fail.
  * <p>
- * In the ejudge contest system, a verdict is used to express whether a solution
- * passed certain tests, whether a run's report is ready, or whether some other
- * condition holds. Implementations of this interface provide a single method,
- * {@link #ok()}, which returns {@code true} if the operation succeeded and
- * {@code false} otherwise.
- * <p>
- * This is a functional interface whose functional method is {@link #ok()}.
- * It is typically used with the {@link org.ejavdge.scalar.num.Fallback} or
- * conditional text constructs, or as a building block for effects like
- * {@link org.ejavdge.domain.report.AffirmingOf} and
- * {@link org.ejavdge.domain.report.AwaitingOf}.
+ * {@link org.ejavdge.domain.report.AwaitingOf} uses a verdict to wait
+ * for a condition such as the readiness of a run report.
  */
 @FunctionalInterface
 public interface Verdict {

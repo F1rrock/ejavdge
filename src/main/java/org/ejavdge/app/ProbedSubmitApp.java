@@ -42,8 +42,8 @@ public final class ProbedSubmitApp implements App {
         this(
             p,
             new Location(
-                new BaseUrl(),
                 new ClientPath(),
+                new BaseUrl(),
                 new Port()
             ),
             new Credentials(

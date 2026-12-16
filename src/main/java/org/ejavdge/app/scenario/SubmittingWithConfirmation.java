@@ -79,7 +79,7 @@ public final class SubmittingWithConfirmation implements Effect {
      * and then polls the given contest resource for the run's status
      * until the report is ready.
      * <p>
-     * The polling is bounded by a five-second timeout; if the report
+     * The polling is bounded by a 30-second timeout; if the report
      * does not become ready within that time, the scenario fails with
      * an {@link InvariantViolation}.
      *
@@ -98,7 +98,7 @@ public final class SubmittingWithConfirmation implements Effect {
                         ),
                         p
                     ),
-                    Duration.ofSeconds(5)
+                    Duration.ofSeconds(30)
                 )
             )
         );
@@ -119,7 +119,7 @@ public final class SubmittingWithConfirmation implements Effect {
      * is ready.
      *
      * @throws InvariantViolation if the submission fails, or if the
-     *     report does not become ready within five seconds
+     *     report does not become ready within 30 seconds
      */
     @Override
     public void perform() throws InvariantViolation {

@@ -1,50 +1,25 @@
 package org.ejavdge.app.scenario;
 
-import org.ejavdge.domain.report.AffirmingOf;
-import org.ejavdge.domain.run.VerdictOfProbe;
 import org.ejavdge.effect.Effect;
 import org.ejavdge.effect.Sequence;
 import org.ejavdge.error.InvariantViolation;
-import org.ejavdge.scalar.text.Text;
 
 /**
- * Submits a solution only after it has passed the local probe.
- *
- * <p>The probe verdict is checked first. If it does not hold, the
- * effect fails immediately with {@code "Some local tests failed."}
- * and nothing is sent to the contest server. If the probe passes,
- * the submission and its confirmation are delegated to {@link
- * SubmittingWithConfirmation}.
- *
- * <p>Use this scenario when the caller wants to avoid spending a
- * submission on a solution that already fails against the problem's
- * samples.
+ * Probes a solution locally before submitting it and waiting for the report.
+ * <p>
+ * A failed probe stops the sequence and propagates the probe diagnostic.
  */
 public final class SubmittingWithProbe implements Effect {
     private final Effect origin;
 
     /**
-     * Creates a submission scenario that first affirms the given
-     * probe verdict and, if it holds, submits the solution and waits
-     * for the report.
-     * <p>
-     * If the probe fails, an {@link InvariantViolation} with the
-     * message {@code "Some local tests failed."} is thrown before
-     * anything is sent to the contest server.
+     * Creates a sequence that runs the local probe before submission.
      *
-     * @param v the probe verdict to affirm before submitting
-     * @param s the submission to run once the probe has passed
+     * @param p the local probe to perform
+     * @param s the submission to run after a successful probe
      */
-    public SubmittingWithProbe(final VerdictOfProbe v, final SubmittingWithConfirmation s) {
-        this(
-            new Sequence(
-                new AffirmingOf(
-                    v,
-                    new Text.Of("Some local tests failed.")
-                ),
-                s
-            )
-        );
+    public SubmittingWithProbe(final ProbingOfSolution p, final SubmittingWithConfirmation s) {
+        this(new Sequence(p, s));
     }
 
     /**
@@ -58,11 +33,8 @@ public final class SubmittingWithProbe implements Effect {
     }
 
     /**
-     * Checks the probe verdict and, if it holds, submits the
-     * solution and waits for the report.
-     *
-     * @throws InvariantViolation if the probe fails, the probe
-     *     verdict cannot be resolved, or the submission fails
+     * Runs the probe, submits the solution, and waits for the report.
+     * @throws InvariantViolation if the probe, submission, or report wait fails
      */
     @Override
     public void perform() throws InvariantViolation {

@@ -1,68 +1,53 @@
 package org.ejavdge.app;
 
 import junit.framework.TestCase;
-import org.ejavdge.domain.run.VerdictOfProbe;
+import org.ejavdge.app.scenario.ProbingOfSolution;
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.scalar.text.Text;
+import org.ejavdge.workspace.out.WithReport;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class LocalProbeAppTest extends TestCase {
-    public void testSuccessFeedbackIsGreen() {
+    public void testPrintSuccessAfterProbe() {
         final var output = new StringBuilder();
         new LocalProbeApp(
-            new VerdictOfProbe(() -> true),
+            new ProbingOfSolution(() -> {}),
             text -> output.append(text.content())
         ).run();
         assertEquals(
-            "\u001B[32mSuccess: all local tests passed\u001B[0m",
+            "\u001B[32mSuccess: all local tests passed!\u001B[0m",
             output.toString()
         );
     }
 
-    public void testFailFeedbackIsRed() {
+    public void testPrintProbeFailure() {
         final var output = new StringBuilder();
         new LocalProbeApp(
-            new VerdictOfProbe(() -> false),
-            text -> output.append(text.content())
+            new ProbingOfSolution(() -> {
+                throw new InvariantViolation("Example output does not match.");
+            }),
+            new WithReport(text -> output.append(text.content()))
         ).run();
         assertEquals(
-            "\u001B[31mFail: some local tests failed\u001B[0m",
+            "\u001B[31mError: Example output does not match.\u001B[0m",
             output.toString()
         );
     }
 
-    public void testVerdictCheckedOnce() {
+    public void testRunProbeOnce() {
         final var calls = new AtomicInteger(0);
         new LocalProbeApp(
-            new VerdictOfProbe(() -> {
-                calls.incrementAndGet();
-                return true;
-            }),
+            new ProbingOfSolution(calls::incrementAndGet),
             Text::content
         ).run();
         assertEquals(1, calls.get());
     }
 
-    public void testBrokenVerdictWritesError() {
-        final var output = new StringBuilder();
-        try {
-            new LocalProbeApp(
-                new VerdictOfProbe(() -> {
-                    throw new InvariantViolation("There is no verdict.");
-                }),
-                text -> output.append(text.content())
-            ).run();
-            fail("InvariantViolation");
-        } catch (final InvariantViolation e) {
-            assertTrue(output.toString().isEmpty());
-        }
-    }
-
     public void testOutputNotCalledBeforeRun() {
         final var calls = new AtomicInteger(0);
         new LocalProbeApp(
-            new VerdictOfProbe(() -> true),
+            new ProbingOfSolution(() -> {}),
             text -> calls.incrementAndGet()
         );
         assertEquals(0, calls.get());

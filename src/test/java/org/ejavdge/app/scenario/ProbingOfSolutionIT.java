@@ -1,4 +1,4 @@
-package org.ejavdge.domain.run;
+package org.ejavdge.app.scenario;
 
 import junit.framework.TestCase;
 import org.ejavdge.app.setup.PresetEngine;
@@ -23,7 +23,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class VerdictOfProbeIT extends TestCase {
+import static org.junit.Assert.assertThrows;
+
+public final class ProbingOfSolutionIT extends TestCase {
     private static final String MAIN_PAGE = "amp%3Baction=2";
     private static final String PROBLEM_PAGE = "action=139";
     private static final String HEADER = "HeaderOfWithLinks.java";
@@ -50,7 +52,7 @@ public final class VerdictOfProbeIT extends TestCase {
         """;
 
     public void testCorrectSolutionWithoutTemplate() throws IOException {
-        assertTrue(this.probe(CORRECT, this.resource(this.driver())).ok());
+        this.probe(CORRECT, this.resource(this.driver())).perform();
     }
 
     public void testCorrectSolutionWithNotesAfterExamples() throws IOException {
@@ -73,11 +75,15 @@ public final class VerdictOfProbeIT extends TestCase {
                 </body>
             </html>
             """.getBytes(StandardCharsets.UTF_8);
-        assertTrue(this.probe(CORRECT, this.resource(this.driver(problem))).ok());
+        this.probe(CORRECT, this.resource(this.driver(problem))).perform();
     }
 
-    public void testWrongSolution() throws IOException {
-        assertFalse(this.probe(WRONG, this.resource(this.driver())).ok());
+    public void testReportMismatchedExample() throws IOException {
+        final var probe = this.probe(WRONG, this.resource(this.driver()));
+        final var error = assertThrows(InvariantViolation.class, probe::perform);
+        assertTrue(error.getMessage().contains("given:\n1\n2"));
+        assertTrue(error.getMessage().contains("expected:\n3"));
+        assertTrue(error.getMessage().contains("actual:\n0"));
     }
 
     public void testSingleRequestPerPageAndTemplateFile() throws IOException {
@@ -100,15 +106,13 @@ public final class VerdictOfProbeIT extends TestCase {
                 """
             )
         );
-        assertTrue(
-            this.probe(
-                """
-                // problem: WithLinks
-                int result = input.nextInt() + input.nextInt();
-                """,
-                this.resource(driver)
-            ).ok()
-        );
+        this.probe(
+            """
+            // problem: WithLinks
+            int result = input.nextInt() + input.nextInt();
+            """,
+            this.resource(driver)
+        ).perform();
         assertEquals("main page", 1, driver.calls(MAIN_PAGE));
         assertEquals("problem page", 1, driver.calls(PROBLEM_PAGE));
         assertEquals(HEADER, 1, driver.calls(HEADER));
@@ -118,7 +122,7 @@ public final class VerdictOfProbeIT extends TestCase {
     public void testUnknownProblem() throws IOException {
         final var driver = this.driver();
         try {
-            this.probe("// problem: NonexistentProblem\n", this.resource(driver)).ok();
+            this.probe("// problem: NonexistentProblem\n", this.resource(driver)).perform();
         } catch (final InvariantViolation e) {
             assertEquals("main page", 1, driver.calls(MAIN_PAGE));
             assertEquals("problem page", 0, driver.calls(PROBLEM_PAGE));
@@ -151,7 +155,7 @@ public final class VerdictOfProbeIT extends TestCase {
                         )
                     )
                 )
-            ).ok();
+            ).perform();
         } catch (final InvariantViolation e) {
             return;
         }
@@ -167,34 +171,15 @@ public final class VerdictOfProbeIT extends TestCase {
                         throw new InvariantViolation("there is no resources.");
                     }
                 )
-            ).ok();
+            ).perform();
         } catch (final InvariantViolation e) {
             return;
         }
         fail("InvariantViolation");
     }
 
-    public void testFromVerdict() {
-        assertTrue(
-            new VerdictOfProbe(() -> true).ok()
-        );
-    }
-
-    public void testFromBrokenVerdict() {
-        try {
-            new VerdictOfProbe(
-                () -> {
-                    throw new InvariantViolation("There is no verdict.");
-                }
-            ).ok();
-        } catch (final InvariantViolation e) {
-            return;
-        }
-        fail("InvariantViolation");
-    }
-
-    private VerdictOfProbe probe(final String source, final ContestResource resource) {
-        return new VerdictOfProbe(
+    private ProbingOfSolution probe(final String source, final ContestResource resource) {
+        return new ProbingOfSolution(
             new JavaProgram(this.file(source), new Text.Of(".")),
             new PresetEngine(),
             resource

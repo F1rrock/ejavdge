@@ -30,10 +30,9 @@
  * <p>
  * Effects are used throughout the application as the primary means of
  * describing actions to be taken. Application entry points delegate their work
- * to an {@code Effect}, and higher-level constructs such as the
- * {@link org.ejavdge.domain.report.AwaitingOf} verdict-polling effect or the
- * {@link org.ejavdge.domain.report.AffirmingOf} guard effect are built on top
- * of this abstraction.
+ * to an {@code Effect}. The
+ * {@link org.ejavdge.domain.report.AwaitingOf} polling effect also builds on
+ * this abstraction.
  * </p>
  * <p>
  * All effects may throw {@link org.ejavdge.error.InvariantViolation} if an

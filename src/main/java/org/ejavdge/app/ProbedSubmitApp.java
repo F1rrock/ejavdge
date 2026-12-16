@@ -1,12 +1,12 @@
 package org.ejavdge.app;
 
+import org.ejavdge.app.scenario.ProbingOfSolution;
 import org.ejavdge.app.scenario.SubmittingWithConfirmation;
 import org.ejavdge.app.scenario.SubmittingWithProbe;
 import org.ejavdge.app.setup.*;
 import org.ejavdge.auth.Session;
 import org.ejavdge.contest.ContestResource;
 import org.ejavdge.domain.report.LastReport;
-import org.ejavdge.domain.run.VerdictOfProbe;
 import org.ejavdge.effect.Effect;
 import org.ejavdge.error.InvariantViolation;
 import org.ejavdge.file.JavaProgram;
@@ -18,12 +18,10 @@ import org.ejavdge.workspace.out.Out;
 import org.ejavdge.workspace.out.WritingOf;
 
 /**
- * Application entry point that performs a probed submission.
+ * Runs the local probe, submits the solution, and displays the judge's report.
  * <p>
- * This class implements the {@link App} interface and delegates all work to an
- * {@link Effect} passed to its constructor. The chain of constructors allows
- * building the application from ready-made components or creating them by
- * default from a given program, location, and credentials.
+ * A failed probe stops the submission and passes its diagnostic to the
+ * configured output channel.
  */
 public final class ProbedSubmitApp implements App {
 
@@ -90,7 +88,7 @@ public final class ProbedSubmitApp implements App {
     /**
      * Creates an application from a ready-made report and an output method.
      *
-     * @param r the report containing the results of probing and submission
+     * @param r the deferred report to write
      * @param o the output to which the report will be written
      */
     public ProbedSubmitApp(final Report r, final Out o) {
@@ -126,7 +124,8 @@ public final class ProbedSubmitApp implements App {
     /**
      * Runs this application by executing its associated effect.
      *
-     * @throws InvariantViolation if an invariant is violated during execution
+     * @throws InvariantViolation if the effect or output channel propagates
+     *         a failure
      */
     @Override
     public void run() throws InvariantViolation {
@@ -134,12 +133,11 @@ public final class ProbedSubmitApp implements App {
     }
 
     /**
-     * A report produced as a result of the application's work.
+     * A deferred report for a probed submission.
      * <p>
-     * It is essentially a textual representation that delegates content
-     * retrieval to an enclosed {@link Text}. Depending on the constructor used,
-     * the report can be built either as a notice about the result of probing
-     * and submission or as a wrapper around arbitrary text.
+     * When constructed from a program, evaluating the report performs the
+     * local probe, submits the solution, and waits for the judge before
+     * fetching the report. An instance can also wrap a supplied {@link Text}.
      */
     public static final class Report implements Text {
 
@@ -168,8 +166,8 @@ public final class ProbedSubmitApp implements App {
 
         /**
          * Creates a report for the given program, location, and an existing
-         * session. The report includes a notice about the probing result and
-         * the last submission report.
+         * session. The report is fetched after the local probe and submission
+         * complete successfully.
          *
          * @param p the Java program for the report
          * @param l the location of the contest system
@@ -179,7 +177,7 @@ public final class ProbedSubmitApp implements App {
             this(
                 new Notice(
                     new SubmittingWithProbe(
-                        new VerdictOfProbe(
+                        new ProbingOfSolution(
                             p,
                             new PresetEngine(),
                             new ContestResource(
@@ -214,7 +212,8 @@ public final class ProbedSubmitApp implements App {
          * Returns the textual content of the report.
          *
          * @return the content of the report
-         * @throws InvariantViolation if an invariant is violated while retrieving the content
+         * @throws InvariantViolation if the probe, submission, or report
+         *         retrieval fails
          */
         @Override
         public String content() throws InvariantViolation {

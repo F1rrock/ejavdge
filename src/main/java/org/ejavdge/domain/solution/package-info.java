@@ -1,10 +1,10 @@
 /**
- * Solution sources, languages, and sample testing.
+ * Solution sources, languages, and submission.
  * <p>
  * This package contains domain classes that deal with solutions to contest
  * problems: extracting metadata from solution source files, resolving the
- * language to use for submission, submitting the solution to the contest
- * system, and testing the solution against sample fixtures before submission.
+ * language to use for submission, and preparing a solution for local
+ * execution or submission.
  * </p>
  * <p>
  * The main classes in this package are:
@@ -23,9 +23,8 @@
  *       language identifier for a submission, preferring the problem's preset
  *       language and falling back to the language index from the solution
  *       file;</li>
- *   <li>{@link org.ejavdge.domain.solution.VerdictBySamples} – a verdict that
- *       runs a program against a collection of example fixtures and checks
- *       whether all outputs match the expected results.</li>
+ *   <li>{@link org.ejavdge.domain.solution.SourceFromTemplate} – assembles
+ *       the solution source with the problem's optional header and footer.</li>
  * </ul>
  * <p>
  * These classes rely on contest forms and pages

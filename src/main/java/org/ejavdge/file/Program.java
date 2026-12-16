@@ -14,7 +14,7 @@ import org.ejavdge.scalar.text.Text;
  * <p>
  * This is a functional interface whose functional method is
  * {@link #outcomeOf(Text)}. It is used by sample-testing logic (for example,
- * {@link org.ejavdge.domain.solution.VerdictBySamples}) to run a solution
+ * {@link AssertionsOfProgram}) to run a solution
  * against example inputs and compare the actual output with the expected
  * output.
  */

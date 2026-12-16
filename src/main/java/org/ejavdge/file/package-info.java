@@ -32,6 +32,10 @@
  *       {@code ByteFile} and {@code Program}, representing a Java source file
  *       that can be executed in single-file source mode using the
  *       {@code java} command, with its output captured;</li>
+ *   <li>{@link org.ejavdge.file.AssertionProgram} – checks a program
+ *       against one example;</li>
+ *   <li>{@link org.ejavdge.file.AssertionsOfProgram} – runs a sequence
+ *       of example checks and stops on the first failure;</li>
  *   <li>{@link org.ejavdge.file.DownloadingOf} – an effect that downloads a
  *       collection of remote files and saves them to a local
  *       directory.</li>

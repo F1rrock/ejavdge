@@ -32,6 +32,8 @@
  *       {@code ByteFile} and {@code Program}, representing a Java source file
  *       that can be executed in single-file source mode using the
  *       {@code java} command, with its output captured;</li>
+ *   <li>{@link org.ejavdge.file.WithLfOutput} – replaces CRLF line
+ *       endings with LF in a program's output;</li>
  *   <li>{@link org.ejavdge.file.AssertionProgram} – checks a program
  *       against one example;</li>
  *   <li>{@link org.ejavdge.file.AssertionsOfProgram} – runs a sequence

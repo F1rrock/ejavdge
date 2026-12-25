@@ -19,9 +19,11 @@ import org.ejavdge.web.context.ProbId;
  * Runs a Java solution locally against the examples of its contest problem.
  * <p>
  * The probe looks up the problem identified by the solution file and runs
- * its examples with the problem's optional Java header and footer. The
- * first output mismatch stops the probe with an {@link InvariantViolation}
- * containing the given input, expected output, and actual output.
+ * its examples with the problem's optional Java header and footer.
+ * {@link WithLfOutput} converts CRLF line endings in the program's
+ * output to LF before comparison. The first output mismatch stops
+ * the probe with an {@link InvariantViolation} containing the given
+ * input, expected output, and actual output.
  */
 public final class ProbingOfSolution implements Effect {
 
@@ -115,12 +117,14 @@ public final class ProbingOfSolution implements Effect {
                 new Text.Of(name)
             ).value();
             new AssertionsOfProgram(
-                new JavaProgram.WithSource(
-                    this.program,
-                    new Memo(
-                        new SourceFromTemplate(
-                            new TemplateOfSolution(id, name, this.resource),
-                            new ContentOf(this.program)
+                new WithLfOutput(
+                    new JavaProgram.WithSource(
+                        this.program,
+                        new Memo(
+                            new SourceFromTemplate(
+                                new TemplateOfSolution(id, name, this.resource),
+                                new ContentOf(this.program)
+                            )
                         )
                     )
                 ),

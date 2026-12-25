@@ -16,6 +16,7 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
@@ -73,10 +74,12 @@ public final class WithTlsIT extends TestCase {
             final var rejected = serve(() -> {
                 try (final var peer = (SSLSocket) server.accept()) {
                     peer.setSoTimeout(TIMEOUT_SECONDS * 1000);
-                    peer.startHandshake();
-                    return false;
-                } catch (final SSLException err) {
-                    return true;
+                    try {
+                        peer.startHandshake();
+                        return false;
+                    } catch (final SSLException | SocketException err) {
+                        return true;
+                    }
                 }
             });
             try {
